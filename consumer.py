@@ -21,7 +21,13 @@ def consume_messages():
         connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
         channel = connection.channel()
         
+        channel.exchange_declare(exchange='microservices.events', exchange_type='direct', durable=True)
         channel.queue_declare(queue='payment.created.queue', durable=True)
+        channel.queue_bind(
+            exchange='microservices.events',
+            queue='payment.created.queue',
+            routing_key='payment.created'
+        )
 
         print(' [*] Esperando mensajes. Para salir presiona CTRL+C')
 
